@@ -22,9 +22,9 @@ packages = ["adam_vacations"]
 
 [tool.uv.sources]
 pw-sdk = { path = "../pw-sdk", editable = true }
-pw-tools = { path = "../pw-tools", editable = true }
-pw-llm = { path = "../pw-llm", editable = true }
-pw-channel = { path = "../pw-channel", editable = true }
+pw-tools = { path = "../tool-ecosystem", editable = true }
+pw-llm = { path = "../llm-layer", editable = true }
+pw-channel = { path = "../channel", editable = true }
 
 [dependency-groups]
 dev = ["pytest>=8.3", "pgserver>=0.1.4"]

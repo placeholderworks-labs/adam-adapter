@@ -3262,7 +3262,7 @@ wheels = [
 [[package]]
 name = "pw-channel"
 version = "0.1.0"
-source = { editable = "../pw-channel" }
+source = { editable = "../channel" }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
@@ -3326,7 +3326,7 @@ dev = [
 [[package]]
 name = "pw-llm"
 version = "0.2.0"
-source = { editable = "../pw-llm" }
+source = { editable = "../llm-layer" }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
@@ -3349,7 +3349,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1.1.6" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.2" },
     { name = "pw-sdk", editable = "../pw-sdk" },
-    { name = "pw-tools", editable = "../pw-tools" },
+    { name = "pw-tools", editable = "../tool-ecosystem" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "uvicorn", specifier = ">=0.40.0" },
 ]
@@ -3385,15 +3385,15 @@ tools = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28" },
-    { name = "pw-channel", extras = ["email"], marker = "extra == 'email'", editable = "../pw-channel" },
-    { name = "pw-channel", extras = ["voice"], marker = "extra == 'voice'", editable = "../pw-channel" },
-    { name = "pw-channel", extras = ["voice", "whatsapp", "email"], marker = "extra == 'all'", editable = "../pw-channel" },
-    { name = "pw-channel", extras = ["voice", "whatsapp", "email"], marker = "extra == 'channel'", editable = "../pw-channel" },
-    { name = "pw-channel", extras = ["whatsapp"], marker = "extra == 'whatsapp'", editable = "../pw-channel" },
-    { name = "pw-llm", marker = "extra == 'all'", editable = "../pw-llm" },
-    { name = "pw-llm", marker = "extra == 'llm'", editable = "../pw-llm" },
-    { name = "pw-tools", marker = "extra == 'all'", editable = "../pw-tools" },
-    { name = "pw-tools", marker = "extra == 'tools'", editable = "../pw-tools" },
+    { name = "pw-channel", extras = ["email"], marker = "extra == 'email'", editable = "../channel" },
+    { name = "pw-channel", extras = ["voice"], marker = "extra == 'voice'", editable = "../channel" },
+    { name = "pw-channel", extras = ["voice", "whatsapp", "email"], marker = "extra == 'all'", editable = "../channel" },
+    { name = "pw-channel", extras = ["voice", "whatsapp", "email"], marker = "extra == 'channel'", editable = "../channel" },
+    { name = "pw-channel", extras = ["whatsapp"], marker = "extra == 'whatsapp'", editable = "../channel" },
+    { name = "pw-llm", marker = "extra == 'all'", editable = "../llm-layer" },
+    { name = "pw-llm", marker = "extra == 'llm'", editable = "../llm-layer" },
+    { name = "pw-tools", marker = "extra == 'all'", editable = "../tool-ecosystem" },
+    { name = "pw-tools", marker = "extra == 'tools'", editable = "../tool-ecosystem" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "tzdata", specifier = ">=2024.1" },
@@ -3406,7 +3406,7 @@ dev = [{ name = "pytest", specifier = ">=8.3" }]
 [[package]]
 name = "pw-tools"
 version = "0.2.0"
-source = { editable = "../pw-tools" }
+source = { editable = "../tool-ecosystem" }
 dependencies = [
     { name = "httpx" },
     { name = "langchain-openai" },

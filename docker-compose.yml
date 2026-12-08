@@ -1,0 +1,128 @@
+# Run from adam-adapter/:
+#   cp .env.example .env    # fill in keys
+#   docker compose up --build
+#
+# Brings up Postgres, Redis, runs migrations once, then the brain (host :18010,
+# so a local brain on :8010 keeps working), the channel service (:8420) and the
+# journey worker. Containers still reach the brain at llm:8010.
+
+x-app: &app
+  image: adam-vacations:local
+  build:
+    context: ..
+    dockerfile: adam-adapter/Dockerfile
+  env_file: .env
+  environment: &app-env
+    DATABASE_URL: postgresql://adam:${POSTGRES_PASSWORD:-password}@postgres:5432/adam_vacations
+    USE_DB: "true"
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+    SMTP_USER: ""
+    SMTP_PASS: ""
+    SMTP_SENDER: care@adamvacations.example
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    PW_CHAT_API_URL: http://llm:8010/api/pw-ai-service/voice/chat
+    CHAT_SERVICE_ENDPOINT: http://llm:8010/api/pw-ai-service/chat
+    VOICE_WHATSAPP_SERVICE_BASE_URL: http://channel:8420
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: adam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: adam_vacations
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adam -d adam_vacations"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit-cert:
+    image: alpine:3.20
+    command:
+      - sh
+      - -c
+      - >-
+        [ -f /certs/cert.pem ] ||
+        (apk add --no-cache openssl >/dev/null &&
+        openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=mailpit
+        -keyout /certs/key.pem -out /certs/cert.pem &&
+        chmod 644 /certs/key.pem /certs/cert.pem)
+    volumes:
+      - mailpitcerts:/certs
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.24.1
+    environment:
+      MP_SMTP_TLS_CERT: /certs/cert.pem
+      MP_SMTP_TLS_KEY: /certs/key.pem
+    volumes:
+      - mailpitcerts:/certs:ro
+    ports:
+      - "8025:8025"
+    depends_on:
+      mailpit-cert:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  llm:
+    <<: *app
+    command: ["llm"]
+    ports:
+      - "18010:8010"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  channel:
+    <<: *app
+    command: ["channel"]
+    ports:
+      - "8420:8420"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      llm:
+        condition: service_started
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  mailpitcerts:
