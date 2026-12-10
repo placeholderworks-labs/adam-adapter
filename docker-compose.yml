@@ -15,16 +15,9 @@ x-app: &app
   environment: &app-env
     DATABASE_URL: postgresql://adam:${POSTGRES_PASSWORD:-password}@postgres:5432/adam_vacations
     USE_DB: "true"
-    SMTP_HOST: mailpit
-    SMTP_PORT: "1025"
-    SMTP_USER: ""
-    SMTP_PASS: ""
-    SMTP_SENDER: care@adamvacations.example
     REDIS_HOST: redis
     REDIS_PORT: "6379"
-    PW_CHAT_API_URL: http://llm:8010/api/pw-ai-service/voice/chat
     CHAT_SERVICE_ENDPOINT: http://llm:8010/api/pw-ai-service/chat
-    VOICE_WHATSAPP_SERVICE_BASE_URL: http://channel:8420
   restart: unless-stopped
 
 services:

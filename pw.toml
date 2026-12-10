@@ -6,6 +6,13 @@ country = "IN"
 
 [branding]
 company = "Adam Vacations"
+product = "Lead Recovery System"
+tagline = "Win back every abandoned booking with AI on WhatsApp, email and calls."
+logo = "branding/logo.png"
+logo_dark = "branding/logo-dark.png"
+mark = "branding/mark.png"
+primary_color = "#0706cc"
+accent_color = "#fd1001"
 agent_name = "Aria"
 website = "https://www.adamvacations.example"
 email = "care@adamvacations.example"
@@ -17,9 +24,7 @@ provider = "groq"
 knowledge_base = "knowledge/adam_vacations.md"
 
 [voice]
-telephony = "acefone"
-stt = "deepgram_flux"
-tts = "sarvam"
+provider = ""
 
 [whatsapp]
 provider = "meta"
@@ -31,7 +36,7 @@ button = "Resume booking"
 
 [email]
 provider = "smtp"
-sender = "care@adamvacations.example"
+sender = "bookingassist@adamvacations.com"
 
 [email.templates.cart_followup]
 subject = "Your trip is still waiting, {name}"

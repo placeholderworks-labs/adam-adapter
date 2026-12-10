@@ -23,7 +23,7 @@ uv run pw-adapter check fixtures/
 uv run adam-vacations check     # validates pw.toml, adapters and journeys
 uv run adam-vacations migrate   # creates tables and the two intakes
 uv run adam-vacations llm       # brain on :8010
-uv run adam-vacations channel   # intake API, webhooks, voice, dashboard on :8420
+uv run adam-vacations channel   # intake API, webhooks, dashboard on :8420
 uv run adam-vacations worker    # journey scheduler
 ```
 
@@ -37,8 +37,10 @@ uv run adam-vacations worker    # journey scheduler
 ## The recovery journey (`pw.toml`)
 
 1. WhatsApp resume link 5 minutes after the cart is abandoned.
-2. No reply within 30 minutes → call (one retry after 15 minutes if unanswered).
-3. Call not answered → email 2 hours later.
+2. No reply within 30 minutes → AI call (one retry after 15 minutes if unanswered). Calls are coming soon: until a voice platform is connected this step is skipped.
+3. Call not answered or skipped → email 2 hours later.
+
+The journey, its messages and its stop rules can all be changed in the dashboard (Journeys, WhatsApp, Email); `pw.toml` holds the starting version.
 
 At any time: `booking.confirmed` or `payment.succeeded` stops everything; `payment.failed` starts the `payment_failed` journey; a WhatsApp reply cancels the call; a link click pauses the journey for 30 minutes; opt-out blocks that channel.
 

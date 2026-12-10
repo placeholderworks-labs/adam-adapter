@@ -12,9 +12,9 @@
 # ---- dashboard (React) -------------------------------------------------------
 FROM node:20.18-alpine AS dashboard
 WORKDIR /ui
-COPY channel/ui/package.json channel/ui/package-lock.json ./
+COPY pw-channel/ui/package.json pw-channel/ui/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY channel/ui/ ./
+COPY pw-channel/ui/ ./
 # vite.config.js writes to ../static/dashboard, but pw_channel serves
 # pw_channel/static/dashboard, so set the output folder here.
 RUN npx vite build --outDir /dashboard --emptyOutDir
@@ -37,11 +37,13 @@ ENV PYTHONUNBUFFERED=1 \
 
 # Same sibling layout as on disk, matching the paths in uv.lock.
 WORKDIR /src
+
 COPY pw-sdk/          /src/pw-sdk/
-COPY tool-ecosystem/  /src/tool-ecosystem/
-COPY llm-layer/       /src/llm-layer/
-COPY channel/         /src/channel/
+COPY pw-tools/        /src/tool-ecosystem/
+COPY pw-llm/          /src/llm-layer/
+COPY pw-channel/      /src/channel/
 COPY adam-adapter/    /src/adam-adapter/
+
 COPY --from=dashboard /dashboard /src/channel/pw_channel/static/dashboard
 
 WORKDIR /src/adam-adapter
